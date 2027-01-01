@@ -1,0 +1,5 @@
+{% extends "base.html" %}{% block body %}<div class="d-flex justify-content-between mb-3"><h1>👥 User management</h1>
+{% if editing %}<a class="btn btn-primary" href="{% url 'users' %}">➕ Add user</a>{% else %}<button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#pop">➕ Add user</button>{% endif %}</div>
+<div class="card2 table-responsive"><table class="table mb-0"><tr><th>👤 Username</th><th>🔑 Role</th><th>🟢 Status</th><th></th></tr>
+{% for u in items %}<tr><td>👤 {{ u.username }}</td><td><span class="tag">{% if u.is_superuser %}⭐ Super user{% else %}🙂 User{% endif %}</span></td><td><span class="dot {% if not u.is_active %}out{% endif %}">{% if u.is_active %}Active{% else %}Disabled{% endif %}</span></td><td><a class="btn btn-sm btn-outline-primary" href="?edit={{ u.pk }}">✏️ Edit</a></td></tr>{% endfor %}</table></div>
+{% include "popup.html" with what="user" %}{% endblock %}

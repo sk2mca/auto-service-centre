@@ -1,0 +1,6 @@
+<div class="modal fade" id="pop" tabindex="-1"><div class="modal-dialog modal-lg"><form method="post" class="modal-content">{% csrf_token %}
+<div class="modal-header"><h2 class="modal-title h5">{% if editing %}Edit{% else %}Add{% endif %} {{ what }}</h2><a class="btn-close" href="{{ request.path }}" aria-label="Close"></a></div>
+<div class="modal-body row g-3">{% if what == "material" %}<input type="hidden" name="seen" value="{{ seen }}">{% endif %}<div class="text-danger">{{ form.non_field_errors }}</div>
+{% for f in form %}<div class="col-md-6 field">{{ f.label_tag }} {{ f }}<small class="text-muted d-block">{{ f.help_text }}</small><div class="text-danger">{{ f.errors }}</div></div>{% endfor %}</div>
+<div class="modal-footer"><button class="btn btn-primary">💾 Save {{ what }}</button></div></form></div></div>
+<style>.field input:not([type=checkbox]),.field textarea{display:block;width:100%;border:1px solid #cfd4da;border-radius:8px;padding:.4rem .6rem}</style>

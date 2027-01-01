@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% block body %}
+<h1>📊 Dashboard</h1><div class="sub">Your workshop today</div>
+<div class="row g-3">
+<div class="col-6 col-xl-3"><div class="card2 body kpi"><span>💰 Today's billing</span><b>₹{{ today }}</b></div></div>
+<div class="col-6 col-xl-3"><div class="card2 body kpi" style="border-top-color:#22a35a"><span>🧾 Invoices</span><b>{{ count }}</b></div></div>
+<div class="col-6 col-xl-3"><div class="card2 body kpi" style="border-top-color:#fbae4a"><span>🚗 Vehicles</span><b>{{ vehicles }}</b></div></div>
+<div class="col-6 col-xl-3"><div class="card2 body kpi" style="border-top-color:#d33"><span>⚠️ Low-stock materials</span><b>{{ low|length }}</b></div></div></div>
+<div class="row g-3"><div class="col-lg-8"><div class="card2 h-100"><div class="head"><b>📈 Billing, last 7 days (₹)</b></div><div class="body bars">
+{% for day, total, height in week %}<div>{{ total|floatformat:0 }}<i style="height:{{ height }}px"></i>{{ day|date:"D" }}</div>{% endfor %}</div></div></div>
+<div class="col-lg-4"><div class="card2 h-100"><div class="head"><b>📦 Restock soon</b></div><div class="body">
+{% for m in low|slice:":5" %}<div class="d-flex justify-content-between mb-2"><span class="dot {% if m.stock <= 0 %}out{% else %}low{% endif %}">{{ m.name }}</span><b>{{ m.stock|floatformat:"-3" }}</b></div>{% empty %}All materials are above minimum stock.{% endfor %}</div></div></div></div>
+<div class="label mt-4">🛠️ Service history</div><div class="card2 body"><form class="mb-3"><input name="q" value="{{ q }}" class="form-control" placeholder="🔍 Search invoice, customer, mobile or vehicle number, then press Enter"></form>
+<div class="table-responsive"><table class="table align-middle"><tr><th>🧾 Invoice</th><th>📅 Date</th><th>👤 Customer</th><th>🚗 Vehicle</th><th class="text-end">💵 Amount</th><th></th></tr>
+{% for i in invoices %}<tr><td>🧾 {{ i.number }}</td><td>{{ i.date|date:"d-m-Y" }}</td><td>👤 {{ i.customer.name }}<br><small>{{ i.customer.mobile }}</small></td><td><span class="plate">{{ i.vehicle.registration }}</span></td><td class="text-end">₹{{ i.total }}</td><td><a class="btn btn-outline-dark btn-sm" href="{% url 'bill' i.pk %}">👁️ View</a></td></tr>
+{% empty %}<tr><td colspan="6">No invoices found. Choose New bill to create one.</td></tr>{% endfor %}</table></div></div>{% endblock %}

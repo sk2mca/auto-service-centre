@@ -1,0 +1,23 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@page{size:A4;margin:12mm;@bottom-right{content:"Page " counter(page) " of " counter(pages);font-size:8pt;color:#667085}}
+@media screen{body{padding:28px}}
+body{font:9pt "DejaVu Sans",sans-serif;color:#0753d8;margin:0}table{width:100%;border-collapse:collapse}td{vertical-align:top}
+.band{background:#0753d8;color:#fff;border-bottom:5px solid #fbae4a}.band td{padding:14px 16px}.band b{font-size:16pt}.r{text-align:right}
+.box{margin-top:12px;border-spacing:0}.box td{width:50%;background:#f2f4f8;padding:10px 12px;border-right:6px solid #fff;line-height:1.5}
+.items{margin-top:14px}.items th{background:#0753d8;color:#fff;padding:7px 6px;text-align:right;font-size:8pt}.items td{padding:7px 6px;text-align:right;border-bottom:1px solid #e3e7ef}
+.items tbody tr:nth-child(even){background:#f7f8fb}.items .l{text-align:left}thead{display:table-header-group}tr{page-break-inside:avoid}
+.sum{width:46%;margin:12px 0 0 54%}.sum td{padding:4px 8px}.grand td{background:#fbae4a;font-size:12pt;font-weight:bold;padding:8px}
+.plate{background:#fbae4a;border:1.5px solid #0753d8;border-radius:3px;padding:1px 6px;font-weight:bold}
+.draft{color:#d33;font-weight:bold}.foot{margin-top:36px;page-break-inside:avoid}</style></head><body>
+<table class="band"><tr><td><b>{{ biz.name|default:"Auto Service Centre" }}</b><br>{{ biz.address }}<br>{{ biz.phone }}{% if biz.gstin %} &nbsp; GSTIN: {{ biz.gstin }}{% endif %}</td>
+<td class="r"><b>TAX INVOICE</b><br>{{ inv.number }}<br>{{ inv.date|date:"d M Y" }}</td></tr></table>
+{% if inv.number == "DRAFT" %}<p class="draft">Draft preview. This is not a valid invoice.</p>{% endif %}
+<table class="box"><tr><td><b>Billed to</b><br>{{ inv.customer_snapshot.name }}<br>{{ inv.customer_snapshot.address }} {{ inv.customer_snapshot.mobile }}{% if inv.customer_snapshot.gstin %}<br>GSTIN: {{ inv.customer_snapshot.gstin }}{% endif %}</td>
+<td><b>Vehicle</b><br><span class="plate">{{ inv.customer_snapshot.vehicle }}</span><br>Place of supply: {{ inv.place_of_supply }}</td></tr></table>
+<table class="items"><thead><tr><th class="l">#</th><th class="l">Description</th><th>HSN/SAC</th><th>Qty</th><th>Rate</th><th>Discount</th><th>Taxable</th><th>GST %</th><th>GST</th><th>Amount</th></tr></thead><tbody>
+{% for x, disc in rows %}<tr><td class="l">{{ forloop.counter }}</td><td class="l">{{ x.description }}</td><td>{{ x.hsn_sac }}</td><td>{{ x.quantity|floatformat:"-3" }}</td><td>{{ x.price|floatformat:"2g" }}</td><td>{{ disc|floatformat:"2g" }}</td><td>{{ x.taxable|floatformat:"2g" }}</td><td>{{ x.gst_rate|floatformat:"-2" }}</td><td>{{ x.gst|floatformat:"2g" }}</td><td>{{ x.line_total|floatformat:"2g" }}</td></tr>{% endfor %}</tbody></table>
+<table class="sum"><tr><td>Taxable amount</td><td class="r">{{ inv.taxable|floatformat:"2g" }}</td></tr>
+{% if inv.igst %}<tr><td>IGST</td><td class="r">{{ inv.igst|floatformat:"2g" }}</td></tr>{% else %}<tr><td>CGST</td><td class="r">{{ inv.cgst|floatformat:"2g" }}</td></tr><tr><td>SGST</td><td class="r">{{ inv.sgst|floatformat:"2g" }}</td></tr>{% endif %}
+<tr class="grand"><td>Total ₹</td><td class="r">{{ inv.total|floatformat:"2g" }}</td></tr></table>
+<p><b>Amount in words:</b> {{ words }}</p>{% if inv.discount %}<p>Includes a bill discount of ₹{{ inv.discount|floatformat:2 }}, applied before tax.</p>{% endif %}
+<table class="foot"><tr><td>Customer signature</td><td class="r">For {{ biz.name|default:"Auto Service Centre" }}<br><br><br>Authorised signatory</td></tr></table></body></html>

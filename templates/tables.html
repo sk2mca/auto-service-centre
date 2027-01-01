@@ -1,0 +1,9 @@
+<script>
+document.querySelectorAll('.card2 table.table').forEach(t=>{
+const head=t.rows[0],data=()=>[...t.rows].filter(r=>r!==head&&r!==filters&&r.cells.length===head.cells.length),skip=i=>{const h=head.cells[i].textContent.trim();return !h||h.includes('Actions')};
+const filters=t.insertRow(1);filters.className='filters';
+[...head.cells].forEach((h,i)=>{const c=filters.insertCell();if(skip(i))return;const box=document.createElement('input');box.setAttribute('aria-label','Filter '+h.textContent.trim());c.append(box);
+box.oninput=()=>data().forEach(r=>r.hidden=[...filters.cells].some((f,j)=>f.firstChild&&!r.cells[j].textContent.toLowerCase().includes(f.firstChild.value.toLowerCase())));
+h.onclick=()=>{h.dir_=-(h.dir_||-1);data().sort((a,b)=>h.dir_*a.cells[i].textContent.trim().localeCompare(b.cells[i].textContent.trim(),undefined,{numeric:true})).forEach(r=>t.tBodies[0].append(r))}});
+});
+</script>
